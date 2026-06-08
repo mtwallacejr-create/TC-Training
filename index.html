@@ -1,0 +1,1783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stacked Method TC Training — Module 1</title>
+<style>
+  :root {
+    --navy: #1a2e4a;
+    --gold: #c8922a;
+    --rust: #c0392b;
+    --light-bg: #f7f4ef;
+    --card-bg: #ffffff;
+    --border: #ddd4c0;
+    --text: #2c2c2c;
+    --muted: #666;
+    --success: #27ae60;
+    --warning: #e67e22;
+    --danger: #c0392b;
+    --info: #2980b9;
+    --highlight: #fdf3e3;
+    --critical: #fde8e8;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Georgia', serif;
+    background: var(--light-bg);
+    color: var(--text);
+    line-height: 1.7;
+  }
+
+  /* ─── HEADER ─── */
+  .site-header {
+    background: var(--navy);
+    color: white;
+    padding: 0;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.3);
+  }
+  .header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 32px;
+    border-bottom: 2px solid var(--gold);
+  }
+  .header-top .logo {
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--gold);
+    font-family: sans-serif;
+  }
+  .header-top h1 {
+    font-size: 18px;
+    font-weight: normal;
+    letter-spacing: 1px;
+  }
+  .score-badge {
+    background: var(--gold);
+    color: var(--navy);
+    font-family: sans-serif;
+    font-size: 13px;
+    font-weight: bold;
+    padding: 6px 16px;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* ─── PROGRESS BAR ─── */
+  .progress-bar-wrap {
+    background: rgba(255,255,255,0.1);
+    height: 4px;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: var(--gold);
+    transition: width 0.4s ease;
+    width: 0%;
+  }
+
+  /* ─── NAV TABS ─── */
+  .nav-tabs {
+    display: flex;
+    background: rgba(0,0,0,0.2);
+    overflow-x: auto;
+  }
+  .nav-tab {
+    padding: 10px 20px;
+    font-family: sans-serif;
+    font-size: 12px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.55);
+    cursor: pointer;
+    border: none;
+    background: none;
+    white-space: nowrap;
+    border-bottom: 3px solid transparent;
+    transition: all 0.2s;
+    position: relative;
+  }
+  .nav-tab:hover { color: rgba(255,255,255,0.85); }
+  .nav-tab.active { color: var(--gold); border-bottom-color: var(--gold); }
+  .nav-tab.locked { opacity: 0.4; cursor: not-allowed; }
+  .nav-tab .check { color: var(--success); margin-left: 4px; }
+
+  /* ─── MAIN LAYOUT ─── */
+  .main { max-width: 860px; margin: 0 auto; padding: 40px 24px 80px; }
+
+  /* ─── SECTION PANEL ─── */
+  .section-panel { display: none; }
+  .section-panel.active { display: block; }
+
+  .section-header {
+    margin-bottom: 32px;
+  }
+  .section-label {
+    font-family: sans-serif;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 8px;
+  }
+  .section-title {
+    font-size: 32px;
+    color: var(--navy);
+    border-bottom: 3px solid var(--gold);
+    padding-bottom: 12px;
+    margin-bottom: 16px;
+  }
+  .section-intro {
+    font-style: italic;
+    color: var(--muted);
+    font-size: 16px;
+  }
+
+  /* ─── CONTENT BLOCKS ─── */
+  .content-block { margin-bottom: 32px; }
+
+  .block-title {
+    font-size: 20px;
+    color: var(--gold);
+    margin-bottom: 14px;
+  }
+
+  p { margin-bottom: 14px; font-size: 16px; }
+
+  .callout {
+    border-left: 5px solid var(--navy);
+    background: #eef2f8;
+    padding: 18px 22px;
+    border-radius: 0 6px 6px 0;
+    margin: 20px 0;
+  }
+  .callout p { margin: 0; font-weight: bold; font-size: 17px; color: var(--navy); }
+
+  .critical-box {
+    background: var(--critical);
+    border: 2px solid var(--rust);
+    border-radius: 8px;
+    padding: 20px 24px;
+    margin: 20px 0;
+  }
+  .critical-box .critical-label {
+    font-family: sans-serif;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--rust);
+    font-weight: bold;
+    margin-bottom: 8px;
+  }
+  .critical-box p { color: var(--text); }
+  .critical-box strong { color: var(--rust); }
+
+  .key-term-box {
+    background: var(--highlight);
+    border: 2px solid var(--gold);
+    border-radius: 8px;
+    padding: 18px 22px;
+    margin: 20px 0;
+  }
+  .key-term-box .kt-label {
+    font-family: sans-serif;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--gold);
+    font-weight: bold;
+    margin-bottom: 6px;
+  }
+
+  /* ─── 3-COLUMN CARDS ─── */
+  .pov-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin: 20px 0;
+  }
+  @media (max-width: 680px) { .pov-grid { grid-template-columns: 1fr; } }
+  .pov-card {
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 18px;
+    background: var(--card-bg);
+  }
+  .pov-card .pov-title {
+    font-family: sans-serif;
+    font-size: 13px;
+    font-weight: bold;
+    color: var(--gold);
+    margin-bottom: 10px;
+  }
+  .pov-card ul { padding-left: 18px; font-size: 14px; }
+  .pov-card li { margin-bottom: 6px; }
+
+  /* ─── 2-COLUMN COMPARISON ─── */
+  .compare-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 20px 0;
+  }
+  @media (max-width: 600px) { .compare-grid { grid-template-columns: 1fr; } }
+  .compare-card {
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 20px;
+    background: var(--card-bg);
+  }
+  .compare-card h4 { font-size: 16px; margin-bottom: 12px; color: var(--navy); }
+  .compare-card p, .compare-card li { font-size: 14px; }
+  .compare-card ul { padding-left: 18px; }
+  .compare-card li { margin-bottom: 5px; }
+  .security-sub {
+    background: rgba(200,146,42,0.08);
+    border-top: 1px solid var(--border);
+    margin-top: 12px;
+    padding-top: 10px;
+  }
+  .security-sub .sec-label {
+    font-family: sans-serif;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--gold);
+    font-weight: bold;
+    margin-bottom: 6px;
+  }
+
+  /* ─── PROCESS STEPS ─── */
+  .process-list { margin: 20px 0; }
+  .process-step {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background: var(--card-bg);
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin-bottom: 8px;
+    transition: transform 0.15s;
+  }
+  .process-step:hover { transform: translateX(4px); }
+  .step-num {
+    min-width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--navy);
+    color: white;
+    font-family: sans-serif;
+    font-weight: bold;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .step-text { font-size: 15px; }
+
+  /* ─── PARTY TABLE ─── */
+  .party-table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+  .party-table th {
+    background: var(--navy);
+    color: white;
+    padding: 12px 16px;
+    text-align: left;
+    font-family: sans-serif;
+    font-size: 14px;
+  }
+  .party-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+    vertical-align: top;
+  }
+  .party-table tr:nth-child(even) td { background: #faf8f4; }
+  .party-table .party-name { font-weight: bold; color: var(--navy); }
+  .party-table .party-def { color: var(--text); }
+
+  /* ─── MONEY FORMULA ─── */
+  .formula-box {
+    background: #eef4ff;
+    border: 2px solid var(--navy);
+    border-radius: 8px;
+    padding: 24px 28px;
+    margin: 20px 0;
+    text-align: center;
+  }
+  .formula-line { font-size: 17px; padding: 4px 0; }
+  .formula-line.result { font-size: 20px; font-weight: bold; color: var(--navy); border-top: 2px solid var(--navy); margin-top: 8px; padding-top: 12px; }
+  .formula-plus { color: var(--gold); font-weight: bold; }
+
+  /* ─── QUIZ AREA ─── */
+  .quiz-section {
+    background: var(--navy);
+    color: white;
+    border-radius: 12px;
+    padding: 32px;
+    margin-top: 40px;
+  }
+  .quiz-section h3 {
+    font-size: 20px;
+    color: var(--gold);
+    margin-bottom: 6px;
+    font-family: sans-serif;
+    letter-spacing: 1px;
+  }
+  .quiz-section .quiz-intro {
+    font-size: 13px;
+    color: rgba(255,255,255,0.65);
+    font-family: sans-serif;
+    margin-bottom: 28px;
+    font-style: italic;
+  }
+  .difficulty-badge {
+    display: inline-block;
+    font-family: sans-serif;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+  }
+  .diff-basic { background: #27ae60; color: white; }
+  .diff-intermediate { background: #e67e22; color: white; }
+  .diff-advanced { background: #c0392b; color: white; }
+  .diff-expert { background: #8e44ad; color: white; }
+
+  .quiz-q { margin-bottom: 28px; }
+  .quiz-q .q-text {
+    font-size: 15px;
+    margin-bottom: 14px;
+    line-height: 1.6;
+  }
+  .quiz-q .q-num {
+    font-family: sans-serif;
+    font-size: 11px;
+    color: var(--gold);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .quiz-q .q-type {
+    font-family: sans-serif;
+    font-size: 10px;
+    color: rgba(255,255,255,0.45);
+    margin-bottom: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  /* MC options */
+  .mc-options { display: flex; flex-direction: column; gap: 8px; }
+  .mc-option {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    background: rgba(255,255,255,0.07);
+    border: 1.5px solid rgba(255,255,255,0.15);
+    border-radius: 6px;
+    padding: 10px 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 14px;
+  }
+  .mc-option:hover { background: rgba(255,255,255,0.12); border-color: var(--gold); }
+  .mc-option.selected { background: rgba(200,146,42,0.2); border-color: var(--gold); }
+  .mc-option.correct { background: rgba(39,174,96,0.25); border-color: #27ae60; }
+  .mc-option.incorrect { background: rgba(192,57,43,0.25); border-color: #c0392b; }
+  .mc-option .opt-letter {
+    font-weight: bold;
+    color: var(--gold);
+    min-width: 20px;
+    font-family: sans-serif;
+  }
+
+  /* T/F */
+  .tf-options { display: flex; gap: 12px; }
+  .tf-btn {
+    padding: 10px 28px;
+    border-radius: 6px;
+    border: 1.5px solid rgba(255,255,255,0.2);
+    background: rgba(255,255,255,0.07);
+    color: white;
+    font-size: 15px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: sans-serif;
+  }
+  .tf-btn:hover { background: rgba(255,255,255,0.14); }
+  .tf-btn.selected { background: rgba(200,146,42,0.2); border-color: var(--gold); }
+  .tf-btn.correct { background: rgba(39,174,96,0.25); border-color: #27ae60; }
+  .tf-btn.incorrect { background: rgba(192,57,43,0.25); border-color: #c0392b; }
+
+  /* Short answer */
+  .short-answer-input {
+    width: 100%;
+    background: rgba(255,255,255,0.08);
+    border: 1.5px solid rgba(255,255,255,0.2);
+    border-radius: 6px;
+    padding: 12px 14px;
+    color: white;
+    font-size: 14px;
+    font-family: Georgia, serif;
+    resize: vertical;
+    min-height: 80px;
+    transition: border-color 0.2s;
+  }
+  .short-answer-input:focus { outline: none; border-color: var(--gold); }
+  .short-answer-input::placeholder { color: rgba(255,255,255,0.35); }
+
+  /* Fill blank */
+  .fill-blank-text { font-size: 15px; line-height: 2.2; }
+  .fill-input {
+    display: inline-block;
+    background: rgba(255,255,255,0.1);
+    border: none;
+    border-bottom: 2px solid var(--gold);
+    color: white;
+    font-size: 14px;
+    padding: 2px 8px;
+    min-width: 140px;
+    font-family: Georgia, serif;
+  }
+  .fill-input:focus { outline: none; background: rgba(200,146,42,0.15); }
+
+  /* Ordering */
+  .order-items { display: flex; flex-direction: column; gap: 8px; }
+  .order-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(255,255,255,0.07);
+    border: 1.5px solid rgba(255,255,255,0.15);
+    border-radius: 6px;
+    padding: 10px 14px;
+    font-size: 14px;
+  }
+  .order-input {
+    width: 44px;
+    background: rgba(255,255,255,0.1);
+    border: 1.5px solid var(--gold);
+    border-radius: 4px;
+    color: white;
+    font-size: 15px;
+    text-align: center;
+    padding: 4px;
+    font-family: sans-serif;
+    font-weight: bold;
+  }
+  .order-input:focus { outline: none; background: rgba(200,146,42,0.2); }
+
+  /* Matching */
+  .match-row { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; flex-wrap: wrap; }
+  .match-term {
+    background: rgba(255,255,255,0.1);
+    border-radius: 6px;
+    padding: 8px 14px;
+    font-size: 14px;
+    font-weight: bold;
+    min-width: 140px;
+  }
+  .match-arrow { color: var(--gold); font-size: 18px; }
+  .match-select {
+    background: rgba(255,255,255,0.08);
+    border: 1.5px solid rgba(255,255,255,0.2);
+    border-radius: 6px;
+    color: white;
+    padding: 8px 12px;
+    font-size: 13px;
+    font-family: Georgia, serif;
+    flex: 1;
+    min-width: 200px;
+  }
+  .match-select:focus { outline: none; border-color: var(--gold); }
+  .match-select option { background: var(--navy); }
+
+  /* Feedback */
+  .feedback {
+    margin-top: 10px;
+    padding: 10px 14px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-family: sans-serif;
+    display: none;
+  }
+  .feedback.show { display: block; }
+  .feedback.correct { background: rgba(39,174,96,0.2); border: 1px solid #27ae60; color: #a8f5c2; }
+  .feedback.incorrect { background: rgba(192,57,43,0.2); border: 1px solid #c0392b; color: #ffb3ae; }
+  .feedback.model { background: rgba(41,128,185,0.2); border: 1px solid #2980b9; color: #acd8f5; }
+
+  /* Submit & Score */
+  .quiz-submit-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 28px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .btn-submit {
+    background: var(--gold);
+    color: var(--navy);
+    border: none;
+    padding: 12px 32px;
+    border-radius: 6px;
+    font-size: 15px;
+    font-weight: bold;
+    font-family: sans-serif;
+    cursor: pointer;
+    transition: background 0.2s;
+    letter-spacing: 1px;
+  }
+  .btn-submit:hover { background: #e0a832; }
+  .btn-submit:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .quiz-score-display {
+    font-family: sans-serif;
+    font-size: 16px;
+    color: var(--gold);
+    display: none;
+  }
+  .quiz-score-display.show { display: block; }
+
+  /* Score result card */
+  .score-result {
+    margin-top: 24px;
+    padding: 20px 24px;
+    border-radius: 8px;
+    display: none;
+    text-align: center;
+  }
+  .score-result.show { display: block; }
+  .score-result.pass { background: rgba(39,174,96,0.15); border: 2px solid #27ae60; }
+  .score-result.fail { background: rgba(192,57,43,0.15); border: 2px solid #c0392b; }
+  .score-result h4 { font-size: 22px; margin-bottom: 8px; }
+  .score-result p { font-size: 14px; color: rgba(255,255,255,0.75); font-family: sans-serif; }
+
+  /* Next section button */
+  .btn-next {
+    display: none;
+    margin-top: 16px;
+    background: var(--navy);
+    color: var(--gold);
+    border: 2px solid var(--gold);
+    padding: 12px 28px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: bold;
+    font-family: sans-serif;
+    cursor: pointer;
+    letter-spacing: 1px;
+    transition: all 0.2s;
+  }
+  .btn-next.show { display: inline-block; }
+  .btn-next:hover { background: var(--gold); color: var(--navy); }
+
+  /* ─── FINAL QUIZ (Module Quiz) ─── */
+  .final-quiz-panel { display: none; }
+  .final-quiz-panel.active { display: block; }
+
+  /* ─── OBJECTIVES ─── */
+  .objectives-list { list-style: none; margin: 20px 0; }
+  .obj-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 15px;
+  }
+  .obj-check {
+    width: 22px;
+    height: 22px;
+    border: 2px solid var(--navy);
+    border-radius: 4px;
+    flex-shrink: 0;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    margin-top: 2px;
+  }
+  .obj-check.checked { background: var(--navy); border-color: var(--navy); }
+  .obj-check.checked::after { content: '✓'; color: white; font-size: 13px; font-weight: bold; }
+
+  /* ─── WRAP-UP PANEL ─── */
+  .wrapup-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-top: 32px;
+  }
+  @media (max-width: 640px) { .wrapup-grid { grid-template-columns: 1fr; } }
+  .stat-card {
+    background: var(--card-bg);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 24px;
+    text-align: center;
+  }
+  .stat-card .stat-num {
+    font-size: 48px;
+    font-weight: bold;
+    color: var(--navy);
+    font-family: sans-serif;
+  }
+  .stat-card .stat-label {
+    font-family: sans-serif;
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  /* Scroll to top */
+  .scroll-hint {
+    text-align: center;
+    font-family: sans-serif;
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 24px;
+  }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 500px) {
+    .header-top { padding: 12px 16px; flex-wrap: wrap; gap: 8px; }
+    .main { padding: 24px 16px 60px; }
+    .section-title { font-size: 24px; }
+    .quiz-section { padding: 22px 18px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ─── HEADER ─── -->
+<header class="site-header">
+  <div class="header-top">
+    <span class="logo">Stacked Method TC Training</span>
+    <h1>Module 1 — General Overview</h1>
+    <div class="score-badge" id="totalScore">
+      <span>Score:</span>
+      <span id="scoreDisplay">0 / 0</span>
+    </div>
+  </div>
+  <div class="progress-bar-wrap">
+    <div class="progress-bar-fill" id="progressBar"></div>
+  </div>
+  <nav class="nav-tabs" id="navTabs">
+    <button class="nav-tab active" onclick="showSection('s1')" id="tab-s1">§1 What Is It</button>
+    <button class="nav-tab locked" onclick="showSection('s2')" id="tab-s2">§2 Key Parties</button>
+    <button class="nav-tab locked" onclick="showSection('s3')" id="tab-s3">§3 The Numbers</button>
+    <button class="nav-tab locked" onclick="showSection('s4')" id="tab-s4">§4 The Process</button>
+    <button class="nav-tab locked" onclick="showSection('quiz')" id="tab-quiz">📋 Module Quiz</button>
+    <button class="nav-tab locked" onclick="showSection('wrapup')" id="tab-wrapup">🏁 Wrap-Up</button>
+  </nav>
+</header>
+
+<!-- ─── MAIN ─── -->
+<main class="main">
+
+<!-- ══════════════════════════════════════════
+     SECTION 1: WHAT IS THE STACKED METHOD
+══════════════════════════════════════════ -->
+<div class="section-panel active" id="panel-s1">
+  <div class="section-header">
+    <div class="section-label">Section 1</div>
+    <h2 class="section-title">What Is the Stacked Method?</h2>
+    <p class="section-intro">By the end of this module, you'll be able to explain the Stacked Method from every angle — buyer, seller, and investor — and walk through the deal mechanics, the people involved, and the math behind every closing.</p>
+  </div>
+
+  <div class="content-block">
+    <div class="callout">
+      <p>The Stacked Method is the only real estate strategy where the BUYER walks away from closing with money in their pocket.</p>
+    </div>
+    <p>That's the headline — but every party in this deal wins in their own way. Three different perspectives are "stacked" into one transaction, and understanding each one is the key to understanding the whole strategy.</p>
+  </div>
+
+  <div class="content-block">
+    <div class="block-title">The Three Points of View</div>
+    <div class="pov-grid">
+      <div class="pov-card">
+        <div class="pov-title">Buyer's POV</div>
+        <ul>
+          <li>Walks away from closing with <strong>cash in hand</strong> for contingencies and emergencies</li>
+          <li>Faces <strong>less stringent underwriting</strong> requirements — the DSCR lender uses the property's tenant income to qualify the deal, not solely the buyer's personal income</li>
+        </ul>
+      </div>
+      <div class="pov-card">
+        <div class="pov-title">Seller's POV</div>
+        <ul>
+          <li>Receives a <strong>large down payment</strong> — bigger than in any other creative finance transaction</li>
+          <li>Gets a <strong>steady monthly income stream</strong></li>
+        </ul>
+      </div>
+      <div class="pov-card">
+        <div class="pov-title">Investor / Wholesaler / Contract Holder POV</div>
+        <ul>
+          <li>Earns a <strong>massive assignment fee</strong> for putting the deal together</li>
+          <li>Because this deal type genuinely benefits both buyers and sellers, it's typically <strong>much easier to find people</strong> interested in doing one</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="content-block">
+    <div class="block-title">It Takes Two Transactions</div>
+    <p>The Stacked Method isn't one deal — it's two deals layered on top of each other ("stacked"):</p>
+    <ol style="padding-left:22px; margin:12px 0; font-size:15px; line-height:2;">
+      <li><strong>The Purchase Agreement</strong> — the standard contract that transfers the property</li>
+      <li><strong>The "Seller Finance"</strong> — a second, separate financing arrangement between the buyer and seller</li>
+    </ol>
+    <div class="critical-box">
+      <div class="critical-label">⚠ The Critical Rule</div>
+      <p><strong>The lender on the first transaction can NEVER know about the second leg of the deal.</strong></p>
+      <p style="margin-top:10px;">Why this is so critical: When a lender approves a loan, they're underwriting the buyer's full financial picture and confirming the property isn't carrying any hidden debt. A second, undisclosed loan changes both of those facts. If the lender discovers it — even after closing — they can <strong>call the entire loan due and payable immediately</strong>, deny funding altogether, or treat it as a misrepresentation on the loan application. One slip here doesn't just complicate the deal — it can unwind the whole transaction and create real legal exposure for everyone involved. This is the rule every TC has to protect at all costs.</p>
+    </div>
+  </div>
+
+  <div class="content-block">
+    <div class="block-title">Purchase vs. Cash-Out Refinance</div>
+    <p>Every Stacked Method deal is built on top of one of these two structures. Knowing which one you're in changes how the whole deal flows.</p>
+    <div class="compare-grid">
+      <div class="compare-card">
+        <h4>Purchase</h4>
+        <p>Ownership transfers from the seller to the buyer. The seller is <strong>not</strong> responsible for getting a new loan — all of the seller's existing loans get paid off at closing.</p>
+      </div>
+      <div class="compare-card">
+        <h4>Cash-Out Refinance</h4>
+        <p>The seller and buyer form an LLC together within the first week of being under contract. That new LLC applies for maximum financing. Funds land in escrow, then get released as normal — a faster, simpler process overall.</p>
+        <p style="margin-top:10px;"><strong>Worth noting:</strong> because the seller is now a member of the LLC applying for financing, the "seller's debt" technically isn't paid off the same way as in a Purchase — instead, a different member of that company becomes responsible for paying it.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="content-block">
+    <div class="block-title">Pref-Eq vs. Seller Second</div>
+    <p>This is the heart of "what is the seller actually being protected — and protected from?" The seller finance leg can be secured one of two ways, and the choice changes who carries the risk.</p>
+    <div class="compare-grid">
+      <div class="compare-card">
+        <h4>Seller Second</h4>
+        <p>A loan recorded directly against the <strong>property</strong>.</p>
+        <p style="margin-top:8px;"><strong>Safer for the seller:</strong> if the buyer ever sells, the title company will see this loan on record and must pay it off first.</p>
+        <p style="margin-top:8px;"><strong>Riskier for the buyer:</strong> the DSCR lender checks property records for up to 3 months — if they find it, they can make the entire underlying loan due and payable on the spot.</p>
+        <div class="security-sub">
+          <div class="sec-label">Security Docs Used</div>
+          <ul style="padding-left:16px; font-size:13px; line-height:1.8;">
+            <li><strong>Note</strong> — promissory note: buyer promises to repay seller a specific amount on specific terms (principal, interest rate, payment schedule, balloon date)</li>
+            <li><strong>Mortgage / Deed of Trust (DOT)</strong> — places the lien on the property and gets recorded with the county; makes the loan "against the property" real and searchable by title</li>
+          </ul>
+        </div>
+      </div>
+      <div class="compare-card">
+        <h4>Preferred Equity (Pref-Eq)</h4>
+        <p>A loan recorded against the <strong>purchasing company</strong> — not the property itself.</p>
+        <p style="margin-top:8px;"><strong>Safer for the buyer:</strong> the DSCR lender checks property records for up to 3 months after closing, and since this loan isn't attached to the property, there's almost no chance it gets discovered or recalled.</p>
+        <p style="margin-top:8px;"><strong>Less secure for the seller:</strong> the only way to find this loan is to run a credit/background check directly on the company — exceptionally rare in practice.</p>
+        <div class="security-sub">
+          <div class="sec-label">Security Docs Used</div>
+          <ul style="padding-left:16px; font-size:13px; line-height:1.8;">
+            <li><strong>Note</strong> — promissory note spelling out repayment terms</li>
+            <li><strong>Amendment to Operating Agreement (OA)</strong> — updates the company's OA to reflect the lender's stake/claim (creates the seller's secured position against the company)</li>
+            <li><strong>UCC Filing</strong> — public record of the lender's claim against the company (recommended, not required)</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="key-term-box">
+      <div class="kt-label">Key Term</div>
+      <p><strong>UCC Filing</strong> — In plain terms, a UCC lien is essentially a loan recorded against a company in and of itself. A UCC filing is <strong>recommended, but not required</strong>. It gives the lender on a Pref-Eq position a documented, searchable claim against the company — extra protection without attaching anything to the property.</p>
+    </div>
+  </div>
+
+  <!-- SECTION 1 QUIZ -->
+  <div class="quiz-section" id="quiz-s1">
+    <h3>Section 1 Check</h3>
+    <p class="quiz-intro">Questions increase in difficulty. Work through all of them before submitting.</p>
+    <span class="difficulty-badge diff-basic">Level 1 — Basic Recall</span>
+
+    <!-- Q1 -->
+    <div class="quiz-q" id="s1q1">
+      <div class="q-num">Question 1</div>
+      <div class="q-type">Multiple Choice</div>
+      <div class="q-text">What makes the Stacked Method unique compared to all other real estate investment strategies?</div>
+      <div class="mc-options">
+        <div class="mc-option" onclick="selectMC('s1q1','A')"><span class="opt-letter">A</span> The seller receives zero down payment upfront</div>
+        <div class="mc-option" onclick="selectMC('s1q1','B')"><span class="opt-letter">B</span> The buyer walks away from closing with money in their pocket</div>
+        <div class="mc-option" onclick="selectMC('s1q1','C')"><span class="opt-letter">C</span> The lender is informed of every leg of the transaction</div>
+        <div class="mc-option" onclick="selectMC('s1q1','D')"><span class="opt-letter">D</span> Only institutional investors can participate</div>
+      </div>
+      <div class="feedback" id="fb-s1q1"></div>
+    </div>
+
+    <!-- Q2 -->
+    <div class="quiz-q" id="s1q2">
+      <div class="q-num">Question 2</div>
+      <div class="q-type">True / False</div>
+      <div class="q-text">Because the DSCR lender qualifies the deal using the property's tenant income, the buyer typically faces less stringent underwriting requirements.</div>
+      <div class="tf-options">
+        <button class="tf-btn" onclick="selectTF('s1q2','True')">True</button>
+        <button class="tf-btn" onclick="selectTF('s1q2','False')">False</button>
+      </div>
+      <div class="feedback" id="fb-s1q2"></div>
+    </div>
+
+    <!-- Q3 — INTERMEDIATE -->
+    <span class="difficulty-badge diff-intermediate" style="margin-top:8px;">Level 2 — Intermediate Application</span>
+    <div class="quiz-q" id="s1q3">
+      <div class="q-num">Question 3</div>
+      <div class="q-type">Multiple Choice</div>
+      <div class="q-text">In a Cash-Out Refinance structure, what actually happens to the seller's existing debt?</div>
+      <div class="mc-options">
+        <div class="mc-option" onclick="selectMC('s1q3','A')"><span class="opt-letter">A</span> It's paid off in full at closing, exactly like in a Purchase</div>
+        <div class="mc-option" onclick="selectMC('s1q3','B')"><span class="opt-letter">B</span> The seller remains personally responsible for it going forward</div>
+        <div class="mc-option" onclick="selectMC('s1q3','C')"><span class="opt-letter">C</span> A different member of the new LLC becomes responsible for paying it</div>
+        <div class="mc-option" onclick="selectMC('s1q3','D')"><span class="opt-letter">D</span> It transfers directly to the end buyer via assumption</div>
+      </div>
+      <div class="feedback" id="fb-s1q3"></div>
+    </div>
+
+    <!-- Q4 -->
+    <div class="quiz-q" id="s1q4">
+      <div class="q-num">Question 4</div>
+      <div class="q-type">Multiple Choice — Best Answer</div>
+      <div class="q-text">A seller wants maximum protection — they want to be 100% certain they'll get paid even if the buyer disappears and sells the property. Which structure is correct and why?</div>
+      <div class="mc-options">
+        <div class="mc-option" onclick="selectMC('s1q4','A')"><span class="opt-letter">A</span> Pref-Eq, because it's recorded against the company so the DSCR lender will never find it</div>
+        <div class="mc-option" onclick="selectMC('s1q4','B')"><span class="opt-letter">B</span> Seller Second, because it's recorded against the property so any future title search will surface it and force payoff</div>
+        <div class="mc-option" onclick="selectMC('s1q4','C')"><span class="opt-letter">C</span> Either structure offers identical protection for the seller</div>
+        <div class="mc-option" onclick="selectMC('s1q4','D')"><span class="opt-letter">D</span> Pref-Eq with a UCC filing, because it protects both the buyer and seller equally</div>
+      </div>
+      <div class="feedback" id="fb-s1q4"></div>
+    </div>
+
+    <!-- Q5 — ADVANCED -->
+    <span class="difficulty-badge diff-advanced" style="margin-top:8px;">Level 3 — Advanced Analysis</span>
+    <div class="quiz-q" id="s1q5">
+      <div class="q-num">Question 5</div>
+      <div class="q-type">Multiple Choice — Critical Thinking</div>
+      <div class="q-text">Your deal is 45 days into the DSCR underwriting process. An escrow officer from the title company calls and says they need the full loan terms for all financing — including any seller financing. As TC, what is the CORRECT response?</div>
+      <div class="mc-options">
+        <div class="mc-option" onclick="selectMC('s1q5','A')"><span class="opt-letter">A</span> Provide the seller finance terms to the escrow officer immediately so they can complete the file</div>
+        <div class="mc-option" onclick="selectMC('s1q5','B')"><span class="opt-letter">B</span> Tell the escrow officer there is no seller financing on this transaction and escalate to your team lead</div>
+        <div class="mc-option" onclick="selectMC('s1q5','C')"><span class="opt-letter">C</span> Offer to send the Pref-Eq docs only, since they're not attached to the property</div>
+        <div class="mc-option" onclick="selectMC('s1q5','D')"><span class="opt-letter">D</span> Ask the escrow officer what exactly they need and what lender they're working with before deciding</div>
+      </div>
+      <div class="feedback" id="fb-s1q5"></div>
+    </div>
+
+    <!-- Q6 — EXPERT -->
+    <span class="difficulty-badge diff-expert" style="margin-top:8px;">Level 4 — Expert Synthesis</span>
+    <div class="quiz-q" id="s1q6">
+      <div class="q-num">Question 6</div>
+      <div class="q-type">Short Answer — Scenario</div>
+      <div class="q-text">A buyer on a Pref-Eq deal asks you: "If the Pref-Eq isn't recorded on the property, and UCC filings are optional, what actually secures the seller's position in this deal? And what risk is the seller accepting by agreeing to this structure?"<br><br>Write a clear, complete answer as you would deliver it to the buyer.</div>
+      <textarea class="short-answer-input" id="sa-s1q6" placeholder="Type your explanation here..."></textarea>
+      <div class="feedback" id="fb-s1q6"></div>
+    </div>
+
+    <div class="quiz-submit-row">
+      <button class="btn-submit" id="submit-s1" onclick="submitQuiz('s1')">Submit Section 1 Answers</button>
+      <span class="quiz-score-display" id="score-s1"></span>
+    </div>
+    <div class="score-result" id="result-s1">
+      <h4 id="result-s1-title"></h4>
+      <p id="result-s1-msg"></p>
+    </div>
+    <button class="btn-next" id="next-s1" onclick="showSection('s2')">Continue to Section 2: Key Parties →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SECTION 2: KEY PARTIES
+══════════════════════════════════════════ -->
+<div class="section-panel" id="panel-s2">
+  <div class="section-header">
+    <div class="section-label">Section 2</div>
+    <h2 class="section-title">Key Parties</h2>
+  </div>
+  <div class="content-block">
+    <p>Every Stacked Method transaction runs through the same cast of characters. Learn these cold — you'll be coordinating between all of them.</p>
+    <table class="party-table">
+      <tr><th>Party</th><th>Role in the Deal</th></tr>
+      <tr><td class="party-name">Seller</td><td class="party-def">The current property owner who receives the down payment and holds the seller finance note. Their existing mortgage gets paid off at closing (in a Purchase) or via the LLC refinance (Cash-Out Refi).</td></tr>
+      <tr><td class="party-name">Wholesaler / Contract Holder</td><td class="party-def">The investor who put the deal together under contract. They assign their contract to the end buyer for an assignment fee, paid out of the Seller Finance principal balance at second-leg closing.</td></tr>
+      <tr><td class="party-name">End Buyer / Assignee</td><td class="party-def">The person or entity taking ownership of the property. They obtain the DSCR loan, assume responsibility for the seller finance, and walk away from closing with cash in hand.</td></tr>
+      <tr><td class="party-name">Title Company</td><td class="party-def">Manages the first leg of closing — verifies clean title, handles the HUD/closing statement, disburses funds, and records the first-leg deed and mortgage documents.</td></tr>
+      <tr><td class="party-name">Escrow Officer</td><td class="party-def">Works within the title company; the specific person who holds and disburses funds, prepares the closing disclosure, and coordinates the mechanics of closing day. This is your main title contact.</td></tr>
+      <tr><td class="party-name">Broker / Lender</td><td class="party-def">The DSCR lender who originates and funds the first-leg loan. They underwrite based on the property's rental income (DSCR). Critical: they must never see the seller finance terms.</td></tr>
+      <tr><td class="party-name">AMC / Appraiser</td><td class="party-def">The Appraisal Management Company (AMC) assigns an independent appraiser to value the property. The appraisal determines whether the DSCR loan amount is supportable. If the appraised value comes in low, a price addendum may be required.</td></tr>
+      <tr><td class="party-name">Listing Agent</td><td class="party-def">The seller's real estate agent (if one is involved). Their commission is paid from the Down Payment proceeds and must be notated on the PSA.</td></tr>
+      <tr><td class="party-name">Closing Attorney</td><td class="party-def">Handles the second-leg closing — prepares and collects the security docs (Note, OA Amendment / Deed of Trust), holds the escrow until second-leg docs are signed, and distributes assignment fees to consultants.</td></tr>
+      <tr><td class="party-name">Consultants</td><td class="party-def">Investors or referral partners who brought components of the deal (buyer, seller, funding, etc.) and are owed a piece of the assignment fee at second-leg closing.</td></tr>
+      <tr><td class="party-name">Transactional Funder</td><td class="party-def">A short-term lender who provides funds to facilitate a double-close or bridge situation where the wholesaler needs to temporarily take title before assigning. Not used in a standard assignment.</td></tr>
+      <tr><td class="party-name">EMD Lender</td><td class="party-def">A private lender who loans the Earnest Money Deposit to the wholesaler/buyer so they can open escrow without using their own cash. This loan gets repaid from the Seller Finance principal balance at second-leg closing.</td></tr>
+    </table>
+  </div>
+
+  <!-- SECTION 2 QUIZ -->
+  <div class="quiz-section" id="quiz-s2">
+    <h3>Section 2 Check</h3>
+    <p class="quiz-intro">Difficulty increases question by question. No looking back.</p>
+    <span class="difficulty-badge diff-basic">Level 1 — Basic Recall</span>
+
+    <!-- Q1 -->
+    <div class="quiz-q" id="s2q1">
+      <div class="q-num">Question 1</div>
+      <div class="q-type">Multiple Choice</div>
+      <div class="q-text">Which party holds the escrow funds and disburses them on closing day?</div>
+      <div class="mc-options">
+        <div class="mc-option" onclick="selectMC('s2q1','A')"><span class="opt-letter">A</span> Closing Attorney</div>
+        <div class="mc-option" onclick="selectMC('s2q1','B')"><span class="opt-letter">B</span> Escrow Officer</div>
+        <div class="mc-option" onclick="selectMC('s2q1','C')"><span class="opt-letter">C</span> AMC / Appraiser</div>
+        <div class="mc-option" onclick="selectMC('s2q1','D')"><span class="opt-letter">D</span> EMD Lender</div>
+      </div>
+      <div class="feedback" id="fb-s2q1"></div>
+    </div>
+
+    <!-- Q2 -->
+    <div class="quiz-q" id="s2q2">
+      <div class="q-num">Question 2</div>
+      <div class="q-type">True / False</div>
+      <div class="q-text">The EMD Lender's loan is repaid from the Down Payment the seller receives at first-leg closing.</div>
+      <div class="tf-options">
+        <button class="tf-btn" onclick="selectTF('s2q2','True')">True</button>
+        <button class="tf-btn" onclick="selectTF('s2q2','False')">False</button>
+      </div>
+      <div class="feedback" id="fb-s2q2"></div>
+    </div>
+
+    <!-- Q3 — INTERMEDIATE -->
+    <span class="difficulty-badge diff-intermediate" style="margin-top:8px;">Level 2 — Intermediate</span>
+    <div class="quiz-q" id="s2q3">
+      <div class="q-num">Question 3</div>
+      <div class="q-type">Multiple Choice</div>
+      <div class="q-text">The appraised value comes in $20,000 below the Purchase Price. As TC, which party do you immediately need to work with, and what document may need to be issued?</div>
+      <div class="mc-options">
+        <div class="mc-option" onclick="selectMC('s2q3','A')"><span class="opt-letter">A</span> The EMD Lender — issue a revised promissory note</div>
+        <div class="mc-option" onclick="selectMC('s2q3','B')"><span class="opt-letter">B</span> The AMC / Appraiser — order a second appraisal automatically</div>
+        <div class="mc-option" onclick="selectMC('s2q3','C')"><span class="opt-letter">C</span> The Broker/Lender and parties to the PSA — a price addendum may need to be issued to adjust the purchase price</div>
+        <div class="mc-option" onclick="selectMC('s2q3','D')"><span class="opt-letter">D</span> The Closing Attorney — have them revise the security docs to reflect the lower value</div>
+      </div>
+      <div class="feedback" id="fb-s2q3"></div>
+    </div>
+
+    <!-- Q4 -->
+    <div class="quiz-q" id="s2q4">
+      <div class="q-num">Question 4</div>
+      <div class="q-type">Short Answer</div>
+      <div class="q-text">Explain the difference between the Title Company and the Closing Attorney in a Stacked Method deal. What does each one handle?</div>
+      <textarea class="short-answer-input" id="sa-s2q4" placeholder="Explain the difference in your own words..."></textarea>
+      <div class="feedback" id="fb-s2q4"></div>
+    </div>
+
+    <!-- Q5 — ADVANCED -->
+    <span class="difficulty-badge diff-advanced" style="margin-top:8px;">Level 3 — Advanced</span>
+    <div class="quiz-q" id="s2q5">
+      <div class="q-num">Question 5</div>
+      <div class="q-type">Multiple Choice — Scenario</div>
+      <div class="q-text">A Consultant reaches out saying they were promised an assignment fee split but the Escrow Officer is asking them to send their wiring instructions directly to the title company for payment. What's wrong with this situation and what should you do?</div>
+      <div class="mc-options">
+        <div class="mc-option" onclick="selectMC('s2q5','A')"><span class="opt-letter">A</span> Nothing is wrong — the title company can handle all disbursements including consultant fees</div>
+        <div class="mc-option" onclick="selectMC('s2q5','B')"><span class="opt-letter">B</span> Consultant fees are paid from the Seller Finance balance at second-leg closing via the Closing Attorney — not by the title company at first-leg closing. Redirect the consultant to the second-leg process.</div>
+        <div class="mc-option" onclick="selectMC('s2q5','C')"><span class="opt-letter">C</span> The Consultant should be paid by the Wholesaler directly, not through closing at all</div>
+        <div class="mc-option" onclick="selectMC('s2q5','D')"><span class="opt-letter">D</span> Consultant fees always come out of the down payment, so the Escrow Officer is correct</div>
+      </div>
+      <div class="feedback" id="fb-s2q5"></div>
+    </div>
+
+    <!-- Q6 — EXPERT -->
+    <span class="difficulty-badge diff-expert" style="margin-top:8px;">Level 4 — Expert</span>
+    <div class="quiz-q" id="s2q6">
+      <div class="q-num">Question 6</div>
+      <div class="q-type">Short Answer — Deep Dive</div>
+      <div class="q-text">As TC, you will coordinate between all key parties throughout the deal. Identify the THREE parties you believe you'll interact with most frequently, and for each one, explain specifically what information you'd need to communicate to or from them and why that communication is time-sensitive.</div>
+      <textarea class="short-answer-input" id="sa-s2q6" placeholder="Party 1:&#10;Party 2:&#10;Party 3:" style="min-height:130px;"></textarea>
+      <div class="feedback" id="fb-s2q6"></div>
+    </div>
+
+    <div class="quiz-submit-row">
+      <button class="btn-submit" id="submit-s2" onclick="submitQuiz('s2')">Submit Section 2 Answers</button>
+      <span class="quiz-score-display" id="score-s2"></span>
+    </div>
+    <div class="score-result" id="result-s2">
+      <h4 id="result-s2-title"></h4>
+      <p id="result-s2-msg"></p>
+    </div>
+    <button class="btn-next" id="next-s2" onclick="showSection('s3')">Continue to Section 3: The Numbers →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SECTION 3: THE NUMBERS
+══════════════════════════════════════════ -->
+<div class="section-panel" id="panel-s3">
+  <div class="section-header">
+    <div class="section-label">Section 3</div>
+    <h2 class="section-title">The Numbers (Deal Terms)</h2>
+    <p class="section-intro">This section is about recognizing and checking deal terms — not full underwriting. You're learning to read the numbers, not build them from scratch.</p>
+  </div>
+
+  <div class="content-block">
+    <div class="block-title">What Makes Up the Purchase Price</div>
+    <p>Strip it down to the studs, and the Purchase Price is really just two pieces stacked together:</p>
+    <div class="formula-box">
+      <div class="formula-line">Down Payment to the Seller</div>
+      <div class="formula-line"><span class="formula-plus">+</span> Principal Balance of the Seller Finance</div>
+      <div class="formula-line result">= PURCHASE PRICE</div>
+    </div>
+    <div class="key-term-box">
+      <div class="kt-label">Key Term</div>
+      <p><strong>EMD and Agent Commission do NOT change the Purchase Price.</strong> They're separate line items that ride alongside the deal — but both still need to be clearly notated on the PSA so every party can see them.</p>
+    </div>
+  </div>
+
+  <div class="content-block">
+    <div class="block-title">Where Each Piece of Money Actually Goes</div>
+    <p>Knowing what the Purchase Price is made of is only half the picture — the real skill is knowing <em>where each piece flows once it lands.</em></p>
+    <div class="compare-grid">
+      <div class="compare-card">
+        <h4>From the Down Payment to the Seller:</h4>
+        <ul>
+          <li>All existing mortgage balances on the property are paid off</li>
+          <li>Closing costs (if the PSA shows the seller pays)</li>
+          <li>Agent commission (if the PSA shows the seller pays)</li>
+          <li>Prorations for security deposits and rent</li>
+          <li>Prorations for property taxes</li>
+        </ul>
+      </div>
+      <div class="compare-card">
+        <h4>From the Principal Balance of the Seller Finance:</h4>
+        <ul>
+          <li>All assignment fees are paid out</li>
+          <li>EMD loans get paid back</li>
+          <li>Credit sponsors get paid</li>
+          <li>Closing costs for the second closing attorney</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 3 QUIZ -->
+  <div class="quiz-section" id="quiz-s3">
+    <h3>Section 3 Check</h3>
+    <p class="quiz-intro">The numbers section — difficulty ramps fast. Work through every question.</p>
+    <span class="difficulty-badge diff-basic">Level 1 — Basic Recall</span>
+
+    <!-- Q1 -->
+    <div class="quiz-q" id="s3q1">
+      <div class="q-num">Question 1</div>
+      <div class="q-type">Fill in the Blank</div>
+      <div class="q-text">Complete the Purchase Price formula:</div>
+      <div class="fill-blank-text" style="margin-top:12px;">
+        <input class="fill-input" id="fill-s3q1a" placeholder="____">
+        <span style="color:var(--gold);"> + </span>
+        <input class="fill-input" id="fill-s3q1b" placeholder="____">
+        <span> = </span><strong>PURCHASE PRICE</strong>
+      </div>
+      <div class="feedback" id="fb-s3q1"></div>
+    </div>
+
+    <!-- Q2 -->
+    <div class="quiz-q" id="s3q2">
+      <div class="q-num">Question 2</div>
+      <div class="q-type">True / False</div>
+      <div class="q-text">The EMD and Agent Commission are included in the Purchase Price calculation.</div>
+      <div class="tf-options">
+        <button class="tf-btn" onclick="selectTF('s3q2','True')">True</button>
+        <button class="tf-btn" onclick="selectTF('s3q2','False')">False</button>
+      </div>
+      <div class="feedback" id="fb-s3q2"></div>
+    </div>
+
+    <!-- Q3 — INTERMEDIATE -->
+    <span class="difficulty-badge diff-intermediate" style="margin-top:8px;">Level 2 — Intermediate</span>
+    <div class="quiz-q" id="s3q3">
+      <div class="q-num">Question 3</div>
+      <div class="q-type">Multiple Choice</div>
+      <div class="q-text">Which of the following is paid from the Seller Finance principal balance — NOT from the Down Payment?</div>
+      <div class="mc-options">
+        <div class="mc-option" onclick="selectMC('s3q3','A')"><span class="opt-letter">A</span> Existing mortgage payoff</div>
+        <div class="mc-option" onclick="selectMC('s3q3','B')"><span class="opt-letter">B</span> Listing agent commission (when seller pays)</div>
+        <div class="mc-option" onclick="selectMC('s3q3','C')"><span class="opt-letter">C</span> Assignment fees paid to the wholesaler</div>
+        <div class="mc-option" onclick="selectMC('s3q3','D')"><span class="opt-letter">D</span> Property tax prorations</div>
+      </div>
+      <div class="feedback" id="fb-s3q3"></div>
+    </div>
+
+    <!-- Q4 -->
+    <div class="quiz-q" id="s3q4">
+      <div class="q-num">Question 4</div>
+      <div class="q-type">Multiple Choice — Math Application</div>
+      <div class="q-text">A deal has a Purchase Price of $350,000. The Seller Finance principal balance is $120,000. What is the down payment the seller receives?</div>
+      <div class="mc-options">
+        <div class="mc-option" onclick="selectMC('s3q4','A')"><span class="opt-letter">A</span> $120,000</div>
+        <div class="mc-option" onclick="selectMC('s3q4','B')"><span class="opt-letter">B</span> $350,000</div>
+        <div class="mc-option" onclick="selectMC('s3q4','C')"><span class="opt-letter">C</span> $230,000</div>
+        <div class="mc-option" onclick="selectMC('s3q4','D')"><span class="opt-letter">D</span> $470,000</div>
+      </div>
+      <div class="feedback" id="fb-s3q4"></div>
+    </div>
+
+    <!-- Q5 — ADVANCED -->
+    <span class="difficulty-badge diff-advanced" style="margin-top:8px;">Level 3 — Advanced</span>
+    <div class="quiz-q" id="s3q5">
+      <div class="q-num">Question 5</div>
+      <div class="q-type">Multiple Choice — Scenario</div>
+      <div class="q-text">On a deal with a $400,000 Purchase Price, the Seller Finance balance is $150,000. The assignment fee is $25,000, EMD loan was $10,000, and the second closing attorney's fees are $2,500. How much is left in the Seller Finance balance after those payouts — and what does that represent?</div>
+      <div class="mc-options">
+        <div class="mc-option" onclick="selectMC('s3q5','A')"><span class="opt-letter">A</span> $112,500 — remaining balance owed to the seller as their seller finance note</div>
+        <div class="mc-option" onclick="selectMC('s3q5','B')"><span class="opt-letter">B</span> $137,500 — money returned to the buyer in cash at closing</div>
+        <div class="mc-option" onclick="selectMC('s3q5','C')"><span class="opt-letter">C</span> $112,500 — this is the amount the buyer walks away with in their pocket</div>
+        <div class="mc-option" onclick="selectMC('s3q5','D')"><span class="opt-letter">D</span> $150,000 — the full Seller Finance balance passes to the seller untouched</div>
+      </div>
+      <div class="feedback" id="fb-s3q5"></div>
+    </div>
+
+    <!-- Q6 — EXPERT -->
+    <span class="difficulty-badge diff-expert" style="margin-top:8px;">Level 4 — Expert</span>
+    <div class="quiz-q" id="s3q6">
+      <div class="q-num">Question 6</div>
+      <div class="q-type">Short Answer — Explain the Concept</div>
+      <div class="q-text">A new TC asks you: "If the assignment fee and the EMD loan repayment both come out of the Seller Finance principal balance — does that mean the seller ends up with less money than originally agreed?" How do you explain the correct answer, including what the seller actually receives and where the 'deductions' actually come from?</div>
+      <textarea class="short-answer-input" id="sa-s3q6" placeholder="Write your explanation as if you're talking to a new TC..."></textarea>
+      <div class="feedback" id="fb-s3q6"></div>
+    </div>
+
+    <div class="quiz-submit-row">
+      <button class="btn-submit" id="submit-s3" onclick="submitQuiz('s3')">Submit Section 3 Answers</button>
+      <span class="quiz-score-display" id="score-s3"></span>
+    </div>
+    <div class="score-result" id="result-s3">
+      <h4 id="result-s3-title"></h4>
+      <p id="result-s3-msg"></p>
+    </div>
+    <button class="btn-next" id="next-s3" onclick="showSection('s4')">Continue to Section 4: The Process →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SECTION 4: THE PROCESS
+══════════════════════════════════════════ -->
+<div class="section-panel" id="panel-s4">
+  <div class="section-header">
+    <div class="section-label">Section 4</div>
+    <h2 class="section-title">The Process</h2>
+    <p class="section-intro">Here's the Stacked Method from contract to close, step by step. We'll go much deeper into each one in Module 3 — for now, get the order locked into your head.</p>
+  </div>
+
+  <div class="content-block">
+    <div class="block-title">The 13-Step Process: Contract to Recording</div>
+    <div class="process-list">
+      <div class="process-step"><div class="step-num">1</div><div class="step-text">Contract packages drafted</div></div>
+      <div class="process-step"><div class="step-num">2</div><div class="step-text">Contract signed</div></div>
+      <div class="process-step"><div class="step-num">3</div><div class="step-text">Open new file with Title / Lender</div></div>
+      <div class="process-step"><div class="step-num">4</div><div class="step-text">Submit EMD</div></div>
+      <div class="process-step"><div class="step-num">5</div><div class="step-text">Schedule appraisal</div></div>
+      <div class="process-step"><div class="step-num">6</div><div class="step-text">Review title report / clear title</div></div>
+      <div class="process-step"><div class="step-num">7</div><div class="step-text">Review appraisal (issue price addendums if needed)</div></div>
+      <div class="process-step"><div class="step-num">8</div><div class="step-text">Get CTC ("Clear to Close") from Title &amp; Lender</div></div>
+      <div class="process-step"><div class="step-num">9</div><div class="step-text">Submit file to 2nd closing attorney</div></div>
+      <div class="process-step"><div class="step-num">10</div><div class="step-text"><strong>Close on the first leg</strong> — seller gets down payment, closing attorney gets escrow holdback</div></div>
+      <div class="process-step"><div class="step-num">11</div><div class="step-text"><strong>Close on the second leg</strong> — security docs signed, consultant assignment fees paid</div></div>
+      <div class="process-step"><div class="step-num">12</div><div class="step-text">Record first-leg documents</div></div>
+      <div class="process-step"><div class="step-num">13</div><div class="step-text">Record second-leg documents <em>(90–100 days later preferred)</em></div></div>
+    </div>
+    <div class="key-term-box">
+      <div class="kt-label">Why 90–100 Days for Step 13?</div>
+      <p>The DSCR lender actively checks property records for up to 3 months after closing. Recording the second-leg documents (the Pref-Eq OA Amendment, Seller Second Deed of Trust, or UCC) immediately would risk the lender discovering the seller finance position. Waiting until after that window closes protects the deal from being recalled or the loan being called due and payable.</p>
+    </div>
+  </div>
+
+  <!-- SECTION 4 QUIZ -->
+  <div class="quiz-section" id="quiz-s4">
+    <h3>Section 4 Check</h3>
+    <p class="quiz-intro">Process knowledge. Master the sequence — then understand the WHY behind it.</p>
+    <span class="difficulty-badge diff-basic">Level 1 — Basic Recall</span>
+
+    <!-- Q1 -->
+    <div class="quiz-q" id="s4q1">
+      <div class="q-num">Question 1</div>
+      <div class="q-type">Multiple Choice</div>
+      <div class="q-text">What happens at Step 10 — the first-leg closing?</div>
+      <div class="mc-options">
+        <div class="mc-option" onclick="selectMC('s4q1','A')"><span class="opt-letter">A</span> Security docs are signed and assignment fees are paid to consultants</div>
+        <div class="mc-option" onclick="selectMC('s4q1','B')"><span class="opt-letter">B</span> The seller receives the down payment and the closing attorney receives the escrow holdback</div>
+        <div class="mc-option" onclick="selectMC('s4q1','C')"><span class="opt-letter">C</span> First-leg documents get recorded with the county</div>
+        <div class="mc-option" onclick="selectMC('s4q1','D')"><span class="opt-letter">D</span> The EMD is submitted to the title company</div>
+      </div>
+      <div class="feedback" id="fb-s4q1"></div>
+    </div>
+
+    <!-- Q2 -->
+    <div class="quiz-q" id="s4q2">
+      <div class="q-num">Question 2</div>
+      <div class="q-type">Ordering</div>
+      <div class="q-text">Number these four steps in the correct order (1 = first, 4 = last):</div>
+      <div class="order-items">
+        <div class="order-item"><input class="order-input" id="order-s4q2-a" type="number" min="1" max="4" placeholder="#"><span>Submit file to 2nd closing attorney</span></div>
+        <div class="order-item"><input class="order-input" id="order-s4q2-b" type="number" min="1" max="4" placeholder="#"><span>Schedule appraisal</span></div>
+        <div class="order-item"><input class="order-input" id="order-s4q2-c" type="number" min="1" max="4" placeholder="#"><span>Get CTC from Title &amp; Lender</span></div>
+        <div class="order-item"><input class="order-input" id="order-s4q2-d" type="number" min="1" max="4" placeholder="#"><span>Submit EMD</span></div>
+      </div>
+      <div class="feedback" id="fb-s4q2"></div>
+    </div>
+
+    <!-- Q3 — INTERMEDIATE -->
+    <span class="difficulty-badge diff-intermediate" style="margin-top:8px;">Level 2 — Intermediate</span>
+    <div class="quiz-q" id="s4q3">
+      <div class="q-num">Question 3</div>
+      <div class="q-type">Multiple Choice</div>
+      <div class="q-text">Why is it preferred to wait 90–100 days before recording the second-leg documents?</div>
+      <div class="mc-options">
+        <div class="mc-option" onclick="selectMC('s4q3','A')"><span class="opt-letter">A</span> To give the seller time to receive their first seller finance payment before documents are recorded</div>
+        <div class="mc-option" onclick="selectMC('s4q3','B')"><span class="opt-letter">B</span> To allow the DSCR lender's standard 3-month post-closing review window to pass before the second-leg position appears on public record</div>
+        <div class="mc-option" onclick="selectMC('s4q3','C')"><span class="opt-letter">C</span> County recording offices require a 90-day waiting period between sequential document recordings</div>
+        <div class="mc-option" onclick="selectMC('s4q3','D')"><span class="opt-letter">D</span> The second closing attorney needs 90 days to draft the final security documents</div>
+      </div>
+      <div class="feedback" id="fb-s4q3"></div>
+    </div>
+
+    <!-- Q4 -->
+    <div class="quiz-q" id="s4q4">
+      <div class="q-num">Question 4</div>
+      <div class="q-type">Multiple Choice — Application</div>
+      <div class="q-text">You are at Step 7 and the appraisal comes in $15,000 below the contracted Purchase Price. What is the NEXT correct action as TC?</div>
+      <div class="mc-options">
+        <div class="mc-option" onclick="selectMC('s4q4','A')"><span class="opt-letter">A</span> Proceed to Step 8 and get CTC — the lender may overlook the gap</div>
+        <div class="mc-option" onclick="selectMC('s4q4','B')"><span class="opt-letter">B</span> Cancel the deal immediately — the appraisal gap cannot be resolved</div>
+        <div class="mc-option" onclick="selectMC('s4q4','C')"><span class="opt-letter">C</span> Issue a price addendum to adjust the Purchase Price before moving forward to CTC</div>
+        <div class="mc-option" onclick="selectMC('s4q4','D')"><span class="opt-letter">D</span> Submit the file to the 2nd closing attorney so they can resolve the appraisal gap</div>
+      </div>
+      <div class="feedback" id="fb-s4q4"></div>
+    </div>
+
+    <!-- Q5 — ADVANCED -->
+    <span class="difficulty-badge diff-advanced" style="margin-top:8px;">Level 3 — Advanced</span>
+    <div class="quiz-q" id="s4q5">
+      <div class="q-num">Question 5</div>
+      <div class="q-type">Multiple Choice — Scenario</div>
+      <div class="q-text">You've just completed Step 10 (first-leg closing). The seller received their down payment and the closing attorney holds the escrow. The buyer asks why the second-leg hasn't closed yet and wants all docs signed today. As TC, what is the correct explanation?</div>
+      <div class="mc-options">
+        <div class="mc-option" onclick="selectMC('s4q5','A')"><span class="opt-letter">A</span> The second leg can close the same day as the first leg with no issue — proceed immediately</div>
+        <div class="mc-option" onclick="selectMC('s4q5','B')"><span class="opt-letter">B</span> The second leg (security docs signing and consultant fee disbursement) is a separate step that follows the first closing, but recording second-leg documents should wait 90–100 days to protect the deal</div>
+        <div class="mc-option" onclick="selectMC('s4q5','C')"><span class="opt-letter">C</span> The buyer must wait 90–100 days before the second-leg closing can happen at all</div>
+        <div class="mc-option" onclick="selectMC('s4q5','D')"><span class="opt-letter">D</span> The second leg only closes if the first-leg documents have already been recorded with the county</div>
+      </div>
+      <div class="feedback" id="fb-s4q5"></div>
+    </div>
+
+    <!-- Q6 — EXPERT -->
+    <span class="difficulty-badge diff-expert" style="margin-top:8px;">Level 4 — Expert</span>
+    <div class="quiz-q" id="s4q6">
+      <div class="q-num">Question 6</div>
+      <div class="q-type">Short Answer — Bonus Scenario</div>
+      <div class="q-text"><strong>Bonus Question (from the original module):</strong> As a TC, we never just give up on a deal. If title or the lender accidentally receive the seller finance terms, what can you do to correct this? Walk through your response step by step — who do you call, what do you say, and how do you protect the deal?</div>
+      <textarea class="short-answer-input" id="sa-s4q6" placeholder="Walk through your response step by step..." style="min-height:130px;"></textarea>
+      <div class="feedback" id="fb-s4q6"></div>
+    </div>
+
+    <div class="quiz-submit-row">
+      <button class="btn-submit" id="submit-s4" onclick="submitQuiz('s4')">Submit Section 4 Answers</button>
+      <span class="quiz-score-display" id="score-s4"></span>
+    </div>
+    <div class="score-result" id="result-s4">
+      <h4 id="result-s4-title"></h4>
+      <p id="result-s4-msg"></p>
+    </div>
+    <button class="btn-next" id="next-s4" onclick="showSection('quiz')">Take the Module 1 Final Quiz →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     FINAL MODULE QUIZ
+══════════════════════════════════════════ -->
+<div class="section-panel" id="panel-quiz">
+  <div class="section-header">
+    <div class="section-label">Module 1 — Final Assessment</div>
+    <h2 class="section-title">Module Quiz</h2>
+    <p class="section-intro">10 questions. No notes. No looking back. This is the real check of whether the material stuck — give it your honest best shot.</p>
+  </div>
+
+  <div class="quiz-section" id="quiz-final" style="margin-top:0;">
+    <h3>Full Module Assessment</h3>
+    <p class="quiz-intro">Questions span all four sections and escalate from recall through expert-level synthesis.</p>
+
+    <span class="difficulty-badge diff-basic">Q1–3: Basic Recall</span>
+
+    <!-- FQ1 -->
+    <div class="quiz-q" id="fq1">
+      <div class="q-num">Question 1</div>
+      <div class="q-type">Multiple Choice</div>
+      <div class="q-text">What makes the Stacked Method unique compared to other real estate strategies?</div>
+      <div class="mc-options">
+        <div class="mc-option" onclick="selectMC('fq1','A')"><span class="opt-letter">A</span> The seller gets a lower down payment than usual</div>
+        <div class="mc-option" onclick="selectMC('fq1','B')"><span class="opt-letter">B</span> The buyer walks away from closing with money in their pocket</div>
+        <div class="mc-option" onclick="selectMC('fq1','C')"><span class="opt-letter">C</span> The lender is informed of every leg of the transaction</div>
+        <div class="mc-option" onclick="selectMC('fq1','D')"><span class="opt-letter">D</span> Only cash buyers can participate</div>
+      </div>
+      <div class="feedback" id="fb-fq1"></div>
+    </div>
+
+    <!-- FQ2 -->
+    <div class="quiz-q" id="fq2">
+      <div class="q-num">Question 2</div>
+      <div class="q-type">True / False</div>
+      <div class="q-text">Because the DSCR lender qualifies the deal using the property's tenant income, the buyer typically faces less stringent underwriting requirements.</div>
+      <div class="tf-options">
+        <button class="tf-btn" onclick="selectTF('fq2','True')">True</button>
+        <button class="tf-btn" onclick="selectTF('fq2','False')">False</button>
+      </div>
+      <div class="feedback" id="fb-fq2"></div>
+    </div>
+
+    <!-- FQ3 -->
+    <div class="quiz-q" id="fq3">
+      <div class="q-num">Question 3</div>
+      <div class="q-type">Matching</div>
+      <div class="q-text">Match each security structure to the correct description:</div>
+      <div style="margin-top:14px;">
+        <div class="match-row">
+          <span class="match-term">Pref-Eq</span>
+          <span class="match-arrow">→</span>
+          <select class="match-select" id="match-fq3-prefeq">
+            <option value="">Select...</option>
+            <option value="property">Loan recorded against the property</option>
+            <option value="company">Loan recorded against the purchasing company</option>
+          </select>
+        </div>
+        <div class="match-row">
+          <span class="match-term">Seller Second</span>
+          <span class="match-arrow">→</span>
+          <select class="match-select" id="match-fq3-sellersecond">
+            <option value="">Select...</option>
+            <option value="property">Loan recorded against the property</option>
+            <option value="company">Loan recorded against the purchasing company</option>
+          </select>
+        </div>
+      </div>
+      <div class="feedback" id="fb-fq3"></div>
+    </div>
+
+    <span class="difficulty-badge diff-intermediate" style="margin-top:8px;">Q4–6: Intermediate</span>
+
+    <!-- FQ4 -->
+    <div class="quiz-q" id="fq4">
+      <div class="q-num">Question 4</div>
+      <div class="q-type">Multiple Choice</div>
+      <div class="q-text">In a Cash-Out Refinance structure, what actually happens to the seller's existing debt?</div>
+      <div class="mc-options">
+        <div class="mc-option" onclick="selectMC('fq4','A')"><span class="opt-letter">A</span> It's paid off in full at closing, exactly like in a Purchase</div>
+        <div class="mc-option" onclick="selectMC('fq4','B')"><span class="opt-letter">B</span> The seller remains personally responsible for it going forward</div>
+        <div class="mc-option" onclick="selectMC('fq4','C')"><span class="opt-letter">C</span> A different member of the new LLC becomes responsible for paying it</div>
+        <div class="mc-option" onclick="selectMC('fq4','D')"><span class="opt-letter">D</span> It transfers directly to the end buyer</div>
+      </div>
+      <div class="feedback" id="fb-fq4"></div>
+    </div>
+
+    <!-- FQ5 -->
+    <div class="quiz-q" id="fq5">
+      <div class="q-num">Question 5</div>
+      <div class="q-type">Fill in the Blank</div>
+      <div class="q-text">Complete the Purchase Price formula and identify what does NOT change the Purchase Price:</div>
+      <div class="fill-blank-text" style="margin-top:12px;">
+        The Purchase Price = <input class="fill-input" id="fill-fq5a" placeholder="____"> + <input class="fill-input" id="fill-fq5b" placeholder="____">.<br><br>
+        <input class="fill-input" id="fill-fq5c" placeholder="____"> and <input class="fill-input" id="fill-fq5d" placeholder="____"> do NOT change this number, but must still be notated on the PSA.
+      </div>
+      <div class="feedback" id="fb-fq5"></div>
+    </div>
+
+    <!-- FQ6 -->
+    <div class="quiz-q" id="fq6">
+      <div class="q-num">Question 6</div>
+      <div class="q-type">Multiple Choice</div>
+      <div class="q-text">Which of the following is paid from the Seller Finance principal balance (NOT from the Down Payment)?</div>
+      <div class="mc-options">
+        <div class="mc-option" onclick="selectMC('fq6','A')"><span class="opt-letter">A</span> Existing mortgage payoff to the seller's lender</div>
+        <div class="mc-option" onclick="selectMC('fq6','B')"><span class="opt-letter">B</span> Assignment fees to the wholesaler/consultants</div>
+        <div class="mc-option" onclick="selectMC('fq6','C')"><span class="opt-letter">C</span> Property tax prorations</div>
+        <div class="mc-option" onclick="selectMC('fq6','D')"><span class="opt-letter">D</span> Listing agent commission</div>
+      </div>
+      <div class="feedback" id="fb-fq6"></div>
+    </div>
+
+    <span class="difficulty-badge diff-advanced" style="margin-top:8px;">Q7–8: Advanced</span>
+
+    <!-- FQ7 -->
+    <div class="quiz-q" id="fq7">
+      <div class="q-num">Question 7</div>
+      <div class="q-type">Short Answer</div>
+      <div class="q-text">What could happen if the lender on the underlying loan finds out about the seller finance leg — and why does that make this the single most critical rule in the entire Stacked Method?</div>
+      <textarea class="short-answer-input" id="sa-fq7" placeholder="Explain all possible consequences and why this rule is non-negotiable..."></textarea>
+      <div class="feedback" id="fb-fq7"></div>
+    </div>
+
+    <!-- FQ8 -->
+    <div class="quiz-q" id="fq8">
+      <div class="q-num">Question 8</div>
+      <div class="q-type">Ordering</div>
+      <div class="q-text">Number these steps in correct process order (1–5):</div>
+      <div class="order-items">
+        <div class="order-item"><input class="order-input" id="order-fq8-a" type="number" min="1" max="5" placeholder="#"><span>Get CTC ("Clear to Close") from Title &amp; Lender</span></div>
+        <div class="order-item"><input class="order-input" id="order-fq8-b" type="number" min="1" max="5" placeholder="#"><span>Open new file with Title / Lender</span></div>
+        <div class="order-item"><input class="order-input" id="order-fq8-c" type="number" min="1" max="5" placeholder="#"><span>Review title report / clear title</span></div>
+        <div class="order-item"><input class="order-input" id="order-fq8-d" type="number" min="1" max="5" placeholder="#"><span>Submit file to 2nd closing attorney</span></div>
+        <div class="order-item"><input class="order-input" id="order-fq8-e" type="number" min="1" max="5" placeholder="#"><span>Contract packages drafted</span></div>
+      </div>
+      <div class="feedback" id="fb-fq8"></div>
+    </div>
+
+    <span class="difficulty-badge diff-expert" style="margin-top:8px;">Q9–10: Expert Synthesis</span>
+
+    <!-- FQ9 -->
+    <div class="quiz-q" id="fq9">
+      <div class="q-num">Question 9</div>
+      <div class="q-type">Multiple Choice — Synthesis</div>
+      <div class="q-text">A deal is structured as a Purchase with a Pref-Eq seller finance. The deal closes successfully at Step 10. The buyer then asks the closing attorney to record both the first-leg and second-leg documents simultaneously the next morning. As TC, what is your response?</div>
+      <div class="mc-options">
+        <div class="mc-option" onclick="selectMC('fq9','A')"><span class="opt-letter">A</span> Approve the simultaneous recording — since it's Pref-Eq (not a property lien), recording timing doesn't matter</div>
+        <div class="mc-option" onclick="selectMC('fq9','B')"><span class="opt-letter">B</span> Stop the second-leg recording — even for Pref-Eq, the preferred approach is to wait 90–100 days so the DSCR lender's review window closes before any second-leg position appears in public records via UCC filing</div>
+        <div class="mc-option" onclick="selectMC('fq9','C')"><span class="opt-letter">C</span> Only block recording if this is a Seller Second — Pref-Eq can be recorded immediately since it's not against the property</div>
+        <div class="mc-option" onclick="selectMC('fq9','D')"><span class="opt-letter">D</span> Tell the buyer this is the Closing Attorney's decision, not the TC's</div>
+      </div>
+      <div class="feedback" id="fb-fq9"></div>
+    </div>
+
+    <!-- FQ10 -->
+    <div class="quiz-q" id="fq10">
+      <div class="q-num">Question 10</div>
+      <div class="q-type">Short Answer — Full Synthesis</div>
+      <div class="q-text">Explain the entire Stacked Method deal in your own words — in one cohesive paragraph — covering: what it is, who benefits and how, the two transactions involved, and the single most critical rule. Write it as if you're explaining it to a seller who has never heard of this strategy before.</div>
+      <textarea class="short-answer-input" id="sa-fq10" placeholder="Write your complete explanation here..." style="min-height:150px;"></textarea>
+      <div class="feedback" id="fb-fq10"></div>
+    </div>
+
+    <div class="quiz-submit-row">
+      <button class="btn-submit" id="submit-final" onclick="submitFinalQuiz()">Submit Final Quiz</button>
+      <span class="quiz-score-display" id="score-final"></span>
+    </div>
+    <div class="score-result" id="result-final">
+      <h4 id="result-final-title"></h4>
+      <p id="result-final-msg"></p>
+    </div>
+    <button class="btn-next" id="next-final" onclick="showSection('wrapup')">View Results &amp; Wrap-Up →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     WRAP-UP & LEARNING OBJECTIVES
+══════════════════════════════════════════ -->
+<div class="section-panel" id="panel-wrapup">
+  <div class="section-header">
+    <div class="section-label">Module 1 Complete</div>
+    <h2 class="section-title">Wrap-Up & Results</h2>
+  </div>
+
+  <div class="wrapup-grid">
+    <div class="stat-card">
+      <div class="stat-num" id="stat-total-score">—</div>
+      <div class="stat-label">Total Points Earned</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="stat-pct">—</div>
+      <div class="stat-label">Overall Score</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="stat-sections">4/4</div>
+      <div class="stat-label">Sections Completed</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="stat-grade">—</div>
+      <div class="stat-label">Module Grade</div>
+    </div>
+  </div>
+
+  <div class="content-block" style="margin-top:36px;">
+    <div class="block-title">Module 1 Learning Objectives — Check Off As You Go</div>
+    <p style="font-size:14px; color:var(--muted); margin-bottom:16px;">Click each checkbox as you feel confident you've mastered the objective.</p>
+    <ul class="objectives-list">
+      <li class="obj-item"><div class="obj-check" onclick="toggleObj(this)"></div><span>I can explain the Stacked Method from the buyer, seller, and investor points of view</span></li>
+      <li class="obj-item"><div class="obj-check" onclick="toggleObj(this)"></div><span>I can explain why the lender must never learn about the seller finance leg</span></li>
+      <li class="obj-item"><div class="obj-check" onclick="toggleObj(this)"></div><span>I can tell the difference between a Purchase and a Cash-Out Refinance structure</span></li>
+      <li class="obj-item"><div class="obj-check" onclick="toggleObj(this)"></div><span>I can explain the difference between Pref-Eq and Seller Second, and who each one protects</span></li>
+      <li class="obj-item"><div class="obj-check" onclick="toggleObj(this)"></div><span>I know what a UCC filing is, what security docs go with Pref-Eq vs. Seller Second, and when each is used</span></li>
+      <li class="obj-item"><div class="obj-check" onclick="toggleObj(this)"></div><span>I can name all 12 key parties in a Stacked Method transaction</span></li>
+      <li class="obj-item"><div class="obj-check" onclick="toggleObj(this)"></div><span>I can break down what makes up the Purchase Price and trace where each piece of money goes</span></li>
+      <li class="obj-item"><div class="obj-check" onclick="toggleObj(this)"></div><span>I can list all 13 steps of the Stacked Method process, in order, from contract to recording</span></li>
+    </ul>
+  </div>
+
+  <div class="scroll-hint">🎯 Complete all objectives before advancing to Module 2</div>
+</div>
+
+</main>
+
+<script>
+// ─── STATE ───
+const state = {
+  answers: {},
+  scores: { s1: 0, s2: 0, s3: 0, s4: 0, final: 0 },
+  maxScores: { s1: 4, s2: 4, s3: 4, s4: 4, final: 8 },
+  submitted: { s1: false, s2: false, s3: false, s4: false, final: false },
+  unlocked: ['s1']
+};
+
+// ─── ANSWER KEYS ───
+const answers = {
+  // Section 1
+  s1q1: { type: 'mc', correct: 'B', explanation: 'Correct! The Stacked Method is the ONLY real estate strategy where the buyer walks away from closing with money in their pocket — this is the defining headline of the entire strategy.' },
+  s1q2: { type: 'tf', correct: 'True', explanation: 'Correct! The DSCR lender qualifies the deal using the property\'s tenant income rather than the buyer\'s personal income, which significantly reduces underwriting barriers for the buyer.' },
+  s1q3: { type: 'mc', correct: 'C', explanation: 'Correct! In a Cash-Out Refi, the seller joins an LLC with the buyer. The LLC takes out the loan — so a different LLC member (the buyer/their entity) becomes responsible for the debt. It\'s technically not paid off the same way as in a Purchase.' },
+  s1q4: { type: 'mc', correct: 'B', explanation: 'Correct! Seller Second is recorded against the property itself. This means any title search — during a future sale — will surface the lien and the title company must pay it off before transferring ownership. This is the maximum protection for the seller.' },
+  s1q5: { type: 'mc', correct: 'B', explanation: 'Correct! The critical rule is absolute: the lender can NEVER know about the seller finance leg. You do not provide those terms. Escalate immediately to your team lead — this is a deal-protection situation, not a routine request.' },
+  s1q6: { type: 'short', modelAnswer: 'The seller\'s position in a Pref-Eq deal is secured by the Amendment to Operating Agreement (OA) — this document updates the company\'s operating agreement to formally recognize the seller\'s lender stake/claim against the purchasing company. Optionally, a UCC filing can be recorded, which creates a searchable public record of that claim. The risk the seller accepts: because the loan is against the company (not the property), a future buyer, title company, or lender won\'t automatically see it. The only way to find it is to run a credit or background check on the company itself — which rarely happens in practice. The seller is trading maximum enforceability (property lien) for deal viability (protecting the buyer from lender discovery).' },
+
+  // Section 2
+  s2q1: { type: 'mc', correct: 'B', explanation: 'Correct! The Escrow Officer works within the title company and is specifically responsible for holding and disbursing funds on closing day. They\'re your primary title contact throughout the deal.' },
+  s2q2: { type: 'tf', correct: 'False', explanation: 'False — the EMD Lender\'s loan is repaid from the Seller Finance principal balance at SECOND-LEG closing, not from the down payment at first-leg closing. The down payment goes to the seller and pays off their existing mortgage.' },
+  s2q3: { type: 'mc', correct: 'C', explanation: 'Correct! When the appraisal comes in below purchase price, you work with the broker/lender and all PSA parties to issue a price addendum. The lender needs the numbers to align before they\'ll issue CTC. This is Step 7 in the process.' },
+  s2q4: { type: 'short', modelAnswer: 'The Title Company handles the FIRST leg of the deal — they verify clean title, prepare the closing disclosure, disburse funds (including the down payment to the seller), and record the first-leg deed. The Closing Attorney handles the SECOND leg — they prepare the security docs (Note, OA Amendment or Deed of Trust), hold the escrow holdback funds until the second-leg is ready to close, collect security doc signatures, and distribute assignment fees to consultants. The two work on completely separate legs of the transaction.' },
+  s2q5: { type: 'mc', correct: 'B', explanation: 'Correct! Consultant assignment fees come from the Seller Finance principal balance and are disbursed by the Closing Attorney at SECOND-LEG closing. The Escrow Officer (title company) only handles first-leg disbursements. This is a critical separation to protect the deal structure.' },
+  s2q6: { type: 'short', modelAnswer: 'Three most frequent contacts: (1) Escrow Officer — you\'ll coordinate almost daily to open the file, track the title report, confirm CTC, and coordinate closing day logistics. Time-sensitive because the lender has a closing deadline and any title issues can derail the loan. (2) Broker/Lender — you\'ll track loan status, send docs they need, and coordinate the appraisal. Critical because the lender\'s CTC gates everything — the deal cannot close without it. (3) Closing Attorney — you coordinate the second-leg closing, ensure security docs are prepared, and confirm the escrow holdback is in place before first-leg closes. Time-sensitive because they need the first-leg HUD to calculate the exact holdback amount.' },
+
+  // Section 3
+  s3q1: { type: 'fill', fields: ['s3q1a', 's3q1b'], keywords: [['down payment', 'down payment to'], ['principal balance', 'seller finance', 'seller finance principal']], explanation: 'Correct! Down Payment to the Seller + Principal Balance of the Seller Finance = Purchase Price.' },
+  s3q2: { type: 'tf', correct: 'False', explanation: 'False! EMD and Agent Commission do NOT change the Purchase Price. They are separate line items that ride alongside the deal, but both must still be clearly notated on the PSA.' },
+  s3q3: { type: 'mc', correct: 'C', explanation: 'Correct! Assignment fees are paid out of the Seller Finance principal balance at second-leg closing. The other items (mortgage payoff, agent commission, prorations) all come from the Down Payment.' },
+  s3q4: { type: 'mc', correct: 'C', explanation: 'Correct! Purchase Price ($350,000) − Seller Finance Principal ($120,000) = Down Payment ($230,000). That\'s what the seller receives at first-leg closing to pay off their mortgage and other costs.' },
+  s3q5: { type: 'mc', correct: 'A', explanation: 'Correct! $150,000 Seller Finance − $25,000 assignment fee − $10,000 EMD repayment − $2,500 attorney fees = $112,500. This remaining balance is what the buyer actually owes the seller on the seller finance note — it\'s NOT cash the buyer gets to keep. The "cash in pocket" for the buyer comes from the Seller Finance balance exceeding all these payouts.' },
+  s3q6: { type: 'short', modelAnswer: 'No, the seller doesn\'t end up with less money. The seller\'s money comes ONLY from the Down Payment — that\'s a completely separate bucket from the Seller Finance principal balance. The assignment fees, EMD repayment, and second closing costs all come out of the Seller Finance balance, which is the buyer\'s portion of the deal. The seller gets exactly what the PSA says in the "down payment" line — nothing more, nothing less. Think of it like two separate envelopes: the seller opens theirs and it\'s exactly what was agreed. The other envelope funds the wholesale side of the deal.' },
+
+  // Section 4
+  s4q1: { type: 'mc', correct: 'B', explanation: 'Correct! Step 10 is first-leg closing: the seller receives the down payment (from which their mortgage gets paid off), and the Closing Attorney receives the escrow holdback for the second leg.' },
+  s4q2: { type: 'order', correct: { a: 4, b: 2, c: 3, d: 1 }, explanation: 'Correct order: 1) Submit EMD → 2) Schedule appraisal → 3) Get CTC from Title & Lender → 4) Submit file to 2nd closing attorney.' },
+  s4q3: { type: 'mc', correct: 'B', explanation: 'Correct! The DSCR lender checks property records for up to 3 months after closing. If the second-leg documents (especially a UCC filing or Seller Second DOT) are already on record, the lender could discover the seller finance position and call the loan due. Waiting 90–100 days lets that window close safely.' },
+  s4q4: { type: 'mc', correct: 'C', explanation: 'Correct! You must issue a price addendum to reconcile the appraisal gap before the lender will issue CTC. The lender won\'t approve a loan on a purchase price that exceeds appraised value without written agreement from all parties.' },
+  s4q5: { type: 'mc', correct: 'B', explanation: 'Correct! Second-leg CLOSING (signing security docs, paying consultants) can happen soon after first-leg. But RECORDING the second-leg documents should wait 90–100 days for the lender\'s review window to pass. These are two different things — closing vs. recording.' },
+  s4q6: { type: 'short', modelAnswer: 'If title or the lender receive the seller finance terms, stay calm and act fast. (1) Contact your team lead immediately — this is not a solo fix. (2) If it went to the lender, determine whether they\'ve formally acknowledged it or if it\'s just sitting in an inbox. If not yet reviewed, the broker may be able to pull it back or clarify it as a "draft" or incorrect document sent in error. (3) Draft a correction letter or clarification memo explaining the document was sent in error and does not reflect the current deal structure. (4) If the lender has already seen it and flagged it, your options narrow significantly — you may need to pivot the deal structure, renegotiate, or in worst case, accept that this specific lender cannot be used. Document everything and loop in all parties. The goal is to contain the exposure as fast as possible.' },
+
+  // Final Quiz
+  fq1: { type: 'mc', correct: 'B', explanation: 'Correct! The buyer walking away with money in their pocket is the defining characteristic of the Stacked Method.' },
+  fq2: { type: 'tf', correct: 'True', explanation: 'True. DSCR underwriting is based on the property\'s Debt Service Coverage Ratio (rental income vs. debt obligations), not the buyer\'s W-2 income.' },
+  fq3: { type: 'match', correct: { prefeq: 'company', sellersecond: 'property' }, explanation: 'Correct! Pref-Eq → against the purchasing company. Seller Second → against the property itself.' },
+  fq4: { type: 'mc', correct: 'C', explanation: 'Correct! In a Cash-Out Refi, the seller joins the LLC that takes out the loan. A different member becomes responsible for the debt — it\'s not "paid off" in the traditional sense.' },
+  fq5: { type: 'fill', fields: ['fq5a','fq5b','fq5c','fq5d'], keywords: [['down payment'], ['seller finance', 'principal balance'], ['emd', 'earnest'], ['agent commission', 'commission']], explanation: 'Correct! Purchase Price = Down Payment + Seller Finance Principal Balance. EMD and Agent Commission do not change that number but must be notated on the PSA.' },
+  fq6: { type: 'mc', correct: 'B', explanation: 'Correct! Assignment fees are paid from the Seller Finance principal balance. The mortgage payoff, agent commission, and property tax prorations all come from the Down Payment.' },
+  fq7: { type: 'short', modelAnswer: 'If the lender discovers the seller finance leg, they can: (1) Call the entire loan due and payable immediately — forcing the buyer to pay off the full DSCR loan at once, (2) Deny funding altogether if they haven\'t funded yet, or (3) Treat it as a misrepresentation on the loan application, creating legal exposure for the buyer, seller, and TC. This makes it the single most critical rule because any one of those outcomes can unwind the entire deal — not just complicate it. There\'s no easy fix once the lender knows. This is why every TC must treat the seller finance terms as completely separate from the first-leg transaction at all times.' },
+  fq8: { type: 'order', correct: { a: 4, b: 2, c: 3, d: 5, e: 1 }, explanation: 'Correct order: 1) Contract packages drafted → 2) Open new file with Title/Lender → 3) Review title report/clear title → 4) Get CTC from Title & Lender → 5) Submit file to 2nd closing attorney.' },
+  fq9: { type: 'mc', correct: 'B', explanation: 'Correct! Even with Pref-Eq, the preferred approach is to wait 90–100 days before recording ANY second-leg documents (including the OA Amendment and UCC filing). The DSCR lender\'s review window is 3 months and covers more than just property records — waiting eliminates the risk entirely.' },
+  fq10: { type: 'short', modelAnswer: 'The Stacked Method is a real estate strategy that stacks two separate transactions on top of each other to benefit everyone in the deal. Here\'s how it works for you as the seller: you receive a large down payment at closing — bigger than in any other creative finance deal — and then a steady monthly income stream from the seller finance note. The buyer uses a DSCR loan to fund the purchase price, which means they qualify based on the property\'s rental income rather than just their personal income. At closing, after the DSCR loan funds and the down payment goes to you, the buyer actually walks away with money in their pocket from the seller finance balance. There\'s one critical thing everyone in this deal must protect: the DSCR lender can never know about the seller finance arrangement. This is non-negotiable. Disclosing it could cause the lender to cancel funding or call the loan immediately, which would unwind the whole transaction for everyone.' },
+};
+
+// ─── SECTION NAVIGATION ───
+function showSection(id) {
+  if (!state.unlocked.includes(id)) return;
+  document.querySelectorAll('.section-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('panel-' + id).classList.add('active');
+  document.getElementById('tab-' + id).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  updateProgress();
+}
+
+function unlockSection(id) {
+  if (!state.unlocked.includes(id)) {
+    state.unlocked.push(id);
+    const tab = document.getElementById('tab-' + id);
+    if (tab) tab.classList.remove('locked');
+  }
+}
+
+function updateProgress() {
+  const order = ['s1','s2','s3','s4','quiz','wrapup'];
+  const done = state.unlocked.length;
+  const pct = Math.min(100, Math.round((done / order.length) * 100));
+  document.getElementById('progressBar').style.width = pct + '%';
+}
+
+// ─── MC ───
+function selectMC(qid, opt) {
+  if (state.submitted[getSection(qid)]) return;
+  state.answers[qid] = opt;
+  const q = document.getElementById(qid);
+  q.querySelectorAll('.mc-option').forEach(o => o.classList.remove('selected'));
+  q.querySelectorAll('.mc-option')[['A','B','C','D'].indexOf(opt)].classList.add('selected');
+}
+
+// ─── T/F ───
+function selectTF(qid, val) {
+  if (state.submitted[getSection(qid)]) return;
+  state.answers[qid] = val;
+  const q = document.getElementById(qid);
+  q.querySelectorAll('.tf-btn').forEach(b => b.classList.remove('selected'));
+  q.querySelectorAll('.tf-btn').forEach(b => { if (b.textContent === val) b.classList.add('selected'); });
+}
+
+function getSection(qid) {
+  if (qid.startsWith('fq')) return 'final';
+  return qid.substring(0, 2);
+}
+
+// ─── QUIZ SUBMISSION ───
+function submitQuiz(sec) {
+  if (state.submitted[sec]) return;
+  state.submitted[sec] = true;
+  document.getElementById('submit-' + sec).disabled = true;
+
+  let pts = 0;
+  const qids = Object.keys(answers).filter(k => getSection(k) === sec);
+
+  qids.forEach(qid => {
+    const def = answers[qid];
+    const fb = document.getElementById('fb-' + qid);
+    if (!fb) return;
+
+    if (def.type === 'mc') {
+      const userAns = state.answers[qid];
+      const q = document.getElementById(qid);
+      const opts = q.querySelectorAll('.mc-option');
+      const letters = ['A','B','C','D'];
+      opts.forEach((opt, i) => {
+        if (letters[i] === def.correct) opt.classList.add('correct');
+        else if (letters[i] === userAns && userAns !== def.correct) opt.classList.add('incorrect');
+      });
+      const isRight = userAns === def.correct;
+      if (isRight) pts++;
+      fb.className = 'feedback show ' + (isRight ? 'correct' : 'incorrect');
+      fb.textContent = isRight ? '✓ ' + def.explanation : '✗ The correct answer is (' + def.correct + '). ' + def.explanation;
+
+    } else if (def.type === 'tf') {
+      const userAns = state.answers[qid];
+      const q = document.getElementById(qid);
+      q.querySelectorAll('.tf-btn').forEach(b => {
+        if (b.textContent === def.correct) b.classList.add('correct');
+        else if (b.classList.contains('selected') && b.textContent !== def.correct) b.classList.add('incorrect');
+      });
+      const isRight = userAns === def.correct;
+      if (isRight) pts++;
+      fb.className = 'feedback show ' + (isRight ? 'correct' : 'incorrect');
+      fb.textContent = isRight ? '✓ ' + def.explanation : '✗ The answer is ' + def.correct + '. ' + def.explanation;
+
+    } else if (def.type === 'fill') {
+      let allRight = true;
+      def.fields.forEach((fid, i) => {
+        const val = (document.getElementById(fid)?.value || '').toLowerCase().trim();
+        const kws = def.keywords[i];
+        if (!kws.some(k => val.includes(k))) allRight = false;
+      });
+      if (allRight) pts++;
+      fb.className = 'feedback show ' + (allRight ? 'correct' : 'incorrect');
+      fb.textContent = allRight ? '✓ ' + def.explanation : '✗ ' + def.explanation;
+
+    } else if (def.type === 'order') {
+      const keys = Object.keys(def.correct);
+      let allRight = true;
+      keys.forEach(k => {
+        const val = parseInt(document.getElementById('order-' + qid + '-' + k)?.value);
+        if (val !== def.correct[k]) allRight = false;
+      });
+      if (allRight) pts++;
+      fb.className = 'feedback show ' + (allRight ? 'correct' : 'incorrect');
+      fb.textContent = allRight ? '✓ ' + def.explanation : '✗ ' + def.explanation;
+
+    } else if (def.type === 'match') {
+      const keys = Object.keys(def.correct);
+      let allRight = true;
+      keys.forEach(k => {
+        const val = document.getElementById('match-' + qid + '-' + k)?.value;
+        if (val !== def.correct[k]) allRight = false;
+      });
+      if (allRight) pts++;
+      fb.className = 'feedback show ' + (allRight ? 'correct' : 'incorrect');
+      fb.textContent = allRight ? '✓ ' + def.explanation : '✗ ' + def.explanation;
+
+    } else if (def.type === 'short') {
+      fb.className = 'feedback show model';
+      fb.innerHTML = '📖 <strong>Model Answer:</strong> ' + def.modelAnswer;
+    }
+  });
+
+  // Tally auto-gradable points
+  const autoQs = qids.filter(q => answers[q].type !== 'short');
+  const autoMax = autoQs.length;
+  state.scores[sec] = pts;
+
+  const scoreEl = document.getElementById('score-' + sec);
+  scoreEl.textContent = pts + ' / ' + autoMax + ' auto-graded points';
+  scoreEl.classList.add('show');
+
+  const pct = autoMax > 0 ? Math.round((pts / autoMax) * 100) : 100;
+  const pass = pct >= 60;
+
+  const resultEl = document.getElementById('result-' + sec);
+  const titleEl = document.getElementById('result-' + sec + '-title');
+  const msgEl = document.getElementById('result-' + sec + '-msg');
+  resultEl.className = 'score-result show ' + (pass ? 'pass' : 'fail');
+  titleEl.textContent = pass ? '✓ Section Complete — ' + pct + '%' : '⟳ Review Recommended — ' + pct + '%';
+  msgEl.textContent = pass
+    ? 'Strong work. Review any short answer model answers above, then continue to the next section.'
+    : 'Review the content above, then re-read the model answers for the short answer questions before continuing.';
+
+  document.getElementById('next-' + sec).classList.add('show');
+
+  // Unlock next
+  const order = ['s1','s2','s3','s4','quiz','wrapup'];
+  const idx = order.indexOf(sec);
+  if (idx >= 0 && idx < order.length - 1) unlockSection(order[idx + 1]);
+
+  updateTotalScore();
+}
+
+function submitFinalQuiz() {
+  submitQuiz('final');
+  unlockSection('wrapup');
+  updateWrapup();
+}
+
+function updateTotalScore() {
+  let total = 0, max = 0;
+  ['s1','s2','s3','s4','final'].forEach(s => {
+    total += state.scores[s];
+    const qids = Object.keys(answers).filter(k => getSection(k) === s);
+    max += qids.filter(q => answers[q].type !== 'short').length;
+  });
+  document.getElementById('scoreDisplay').textContent = total + ' / ' + max;
+}
+
+function updateWrapup() {
+  let total = 0, max = 0;
+  ['s1','s2','s3','s4','final'].forEach(s => {
+    total += state.scores[s];
+    const qids = Object.keys(answers).filter(k => getSection(k) === s);
+    max += qids.filter(q => answers[q].type !== 'short').length;
+  });
+  const pct = max > 0 ? Math.round((total / max) * 100) : 0;
+  const grade = pct >= 90 ? 'A' : pct >= 80 ? 'B' : pct >= 70 ? 'C' : pct >= 60 ? 'D' : 'F';
+  document.getElementById('stat-total-score').textContent = total + '/' + max;
+  document.getElementById('stat-pct').textContent = pct + '%';
+  document.getElementById('stat-grade').textContent = grade;
+}
+
+// ─── OBJECTIVES ───
+function toggleObj(el) {
+  el.classList.toggle('checked');
+}
+
+// ─── INIT ───
+document.getElementById('tab-s1').classList.remove('locked');
+updateProgress();
+</script>
+</body>
+</html>
